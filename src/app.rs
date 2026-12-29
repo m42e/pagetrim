@@ -77,7 +77,7 @@ pub enum Action {
     About,
 }
 
-/// What the menu to arrange areas contains, in sections.
+/// Area arrangement commands shared by the toolbar and Arrange menu.
 const ARRANGE: [[(&str, &str, Action); 3]; 3] = [
     [
         (icon::ALIGN_LEFT, "Align Left", Action::Align(Alignment::Left)),
@@ -890,13 +890,10 @@ impl App {
                     Action::SetMode(Mode::Select),
                 ),
             ][..],
+            &ARRANGE[0],
+            &ARRANGE[1],
+            &ARRANGE[2],
             &[
-                (
-                    icon::ARROWS_HORIZONTAL,
-                    "Give areas the same width",
-                    Action::EqualizeWidths,
-                ),
-                (icon::ARROWS_VERTICAL, "Give areas the same height", Action::EqualizeHeights),
                 (
                     icon::SQUARE_SPLIT_HORIZONTAL,
                     "Split area into two equal areas side by side",
@@ -914,7 +911,8 @@ impl App {
             ],
         ];
         let mut chosen = None;
-        let is_wide = ui.available_width() > 640.0;
+        let is_wide = ui.available_width() >= 940.0;
+        let is_narrow = ui.available_width() < 680.0;
         let save = |ui: &mut Ui, chosen: &mut Option<Action>| {
             let enabled = self.is_enabled(Action::Save);
             let text = format!("{}  Crop & Save", icon::SCISSORS);
@@ -934,39 +932,18 @@ impl App {
                 *chosen = Some(Action::ShowOpenDialog);
             }
         };
-        let arrange = |ui: &mut Ui, chosen: &mut Option<Action>| {
-            let enabled = self.is_enabled(Action::EqualizeSizes);
-            let label = "Align areas or make them the same size";
-            let button = theme::icon_button(ui, enabled, false, icon::ALIGN_LEFT, label);
-            egui::Popup::menu(&button).show(|ui| {
-                for (index, section) in ARRANGE.into_iter().enumerate() {
-                    if index > 0 {
-                        ui.separator();
-                    }
-                    for (icon, text, action) in section {
-                        if ui.button(format!("{icon}  {text}")).clicked() {
-                            *chosen = Some(action);
-                            ui.close();
-                        }
-                    }
-                }
-            });
-        };
-        let tools = |ui: &mut Ui, chosen: &mut Option<Action>| {
-            for (index, group) in groups.into_iter().enumerate() {
-                if is_wide || index > 0 {
+        let tools = |ui: &mut Ui, chosen: &mut Option<Action>, groups: &[&[(&str, &str, Action)]]| {
+            for (index, group) in groups.iter().enumerate() {
+                if index > 0 || is_wide {
                     ui.add_space(2.0);
                     ui.add(egui::Separator::default().vertical().shrink(5.0));
                     ui.add_space(2.0);
                 }
-                for (icon, label, action) in group {
+                for (icon, label, action) in *group {
                     let selected = mode.is_some_and(|mode| *action == Action::SetMode(mode));
                     let enabled = self.is_enabled(*action);
                     if theme::icon_button(ui, enabled, selected, icon, label).clicked() {
                         *chosen = Some(*action);
-                    }
-                    if *action == Action::EqualizeHeights {
-                        arrange(ui, chosen);
                     }
                 }
             }
@@ -977,13 +954,16 @@ impl App {
         ui.horizontal(|ui| {
             open(ui, &mut chosen);
             if is_wide {
-                tools(ui, &mut chosen);
+                tools(ui, &mut chosen, &groups);
             }
             let layout = Layout::right_to_left(Align::Center);
             ui.with_layout(layout, |ui| save(ui, &mut chosen));
         });
-        if !is_wide {
-            ui.horizontal(|ui| tools(ui, &mut chosen));
+        if is_narrow {
+            ui.horizontal(|ui| tools(ui, &mut chosen, &groups[..3]));
+            ui.horizontal(|ui| tools(ui, &mut chosen, &groups[3..]));
+        } else if !is_wide {
+            ui.horizontal(|ui| tools(ui, &mut chosen, &groups));
         }
         chosen
     }

@@ -185,7 +185,13 @@ fn dark_theme() {
     test.harness.run_steps(3);
     test.screenshot("narrow");
     // Nothing may be out of reach in a small window.
-    for label in ["Delete all crop areas", "Crop and save to another PDF", "Height"] {
+    for label in [
+        "Align Bottom",
+        "Same Width and Height",
+        "Delete all crop areas",
+        "Crop and save to another PDF",
+        "Height",
+    ] {
         for node in test.harness.get_all_by_label(label) {
             let rect = node.rect();
             assert!(rect.min.x >= 0.0 && rect.max.x <= 460.0, "{label}: {rect}");
@@ -283,13 +289,10 @@ fn arranging_areas() {
     };
     click(&mut test, 150.0, 150.0, Modifiers::NONE);
     click(&mut test, 400.0, 150.0, Modifiers::SHIFT);
-    test.click("Align areas or make them the same size");
     test.screenshot("arrange");
-    test.harness.get_by_label_contains("Align Top").click();
-    test.harness.run_steps(3);
+    test.click("Align Top");
     let row = [Area::new(50, 60, 200, 200), Area::new(320, 60, 220, 180)];
     assert_eq!(test.areas(), [row[0], row[1], areas[2]]);
-    test.click("Arrange");
     test.click("Same Width and Height");
     let row = [Area::new(50, 60, 220, 200), Area::new(320, 60, 220, 200)];
     assert_eq!(test.areas(), [row[0], row[1], areas[2]]);
@@ -297,7 +300,6 @@ fn arranging_areas() {
 
     // Without several selected, it applies to all.
     click(&mut test, 150.0, 150.0, Modifiers::NONE);
-    test.click("Arrange");
     test.click("Align Left");
     assert!(test.areas().iter().all(|area| area.x == 50));
 }
