@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Render with: inkscape res/icon.svg -w 512 -h 512 -o res/icon.png -->
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4b8bff"/>
+      <stop offset="1" stop-color="#1b4fd0"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#background)"/>
+  <!-- the page -->
+  <rect x="262" y="196" width="500" height="632" rx="36" fill="#fff" fill-opacity=".32"/>
+  <!-- the crop area -->
+  <rect x="330" y="284" width="364" height="456" fill="#fff"/>
+  <!-- the scissors -->
+  <g fill="none" stroke="#1b4fd0" stroke-width="38" stroke-linecap="round">
+    <circle cx="443" cy="627" r="46"/>
+    <circle cx="581" cy="627" r="46"/>
+    <path d="M468 588 L588 362 M556 588 L436 362"/>
+  </g>
+  <!-- the handles -->
+  <g fill="#fff" stroke="#123a9e" stroke-width="20">
+    <circle cx="330" cy="284" r="33"/>
+    <circle cx="694" cy="284" r="33"/>
+    <circle cx="330" cy="740" r="33"/>
+    <circle cx="694" cy="740" r="33"/>
+  </g>
+</svg>

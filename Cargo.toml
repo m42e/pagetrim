@@ -1,0 +1,29 @@
+[package]
+name = "pagetrim"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Crop PDF pages, one or many areas per page, for e-book readers"
+license = "AGPL-3.0-only"
+publish = false
+
+[dependencies]
+eframe = "0.38.1"
+egui-phosphor = "0.15.0"
+hayro = "0.10.0"
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+lopdf = "0.48.0"
+open = "5.4.5"
+rayon = "1.12.0"
+rfd = "0.18.0"
+sha2 = "0.11"
+
+[dev-dependencies]
+egui_kittest = { version = "0.38.1", features = ["eframe", "wgpu", "snapshot"] }
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+strip = true
